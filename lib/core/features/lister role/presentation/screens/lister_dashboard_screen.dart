@@ -228,7 +228,7 @@ class _ListerDashboardScreenState extends State<ListerDashboardScreen> {
             SizedBox(height: 24),
             FilledButton(
               onPressed: () {
-                context.push(AppRouter.listerCreateListing);
+                context.push(AppRouter.listerAddListing);
               },
               style: FilledButton.styleFrom(
                 backgroundColor: colorScheme.primary,
@@ -260,7 +260,7 @@ class _ListerDashboardScreenState extends State<ListerDashboardScreen> {
         backgroundColor: colorScheme.primary.withValues(alpha: 0.9),
         shape: RoundedRectangleBorder(borderRadius: .circular(50)),
         onPressed: () {
-          context.push(AppRouter.listerCreateListing);
+          context.push(AppRouter.listerAddListing);
         },
         child: HugeIcon(
           icon: HugeIcons.strokeRoundedAdd01,
