@@ -4,11 +4,12 @@ import 'package:homeli/core/features/auth/presentation/screens/registration/otp_
 import 'package:homeli/core/features/auth/presentation/screens/registration/role_setup_screen.dart';
 import 'package:homeli/core/features/auth/presentation/screens/registration/sign_in_screen.dart';
 import 'package:homeli/core/features/auth/presentation/screens/registration/sign_up_screen.dart';
+import 'package:homeli/core/features/lister%20role/models/payout_screen.dart';
+import 'package:homeli/core/features/lister%20role/presentation/screens/create_listing_flow_screen.dart';
 import 'package:homeli/core/features/shared/identity/presentation/screens/activate_role_screen.dart';
 import 'package:homeli/core/features/shared/notifications/widgets/notification_settings.dart';
 import 'package:homeli/core/features/shared/settings/presentation/screens/account_settings_screen.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/booking_requests_screen.dart';
-import 'package:homeli/core/features/lister%20role/presentation/screens/create_listing_screen.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/lister_dashboard_screen.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/property_review_screen.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/trust_verification_screen.dart';
@@ -81,7 +82,7 @@ class AppRouter {
   static const accountSettings = '/shared/account-settings';
   static const editIdentityScreen = '/shared/edit-identity';
   static const listerHome = '/lister/home';
-  static const listerCreateListing = '/lister/create-listing';
+  static const listerAddListing = '/lister/add-listing';
   static const listerBookingRequests = '/lister/booking-requests';
   static const listerPropertyReviews = '/lister/property-reviews';
   static const listerTrustVerification = '/lister/verification';
@@ -91,6 +92,7 @@ class AppRouter {
   static const notificationSettings = '/shared/notification-settings';
   static const support = '/shared/support';
   static const activateRole = '/shared/activate-role';
+  static const payout = '/lister/payout';
   static String initialLocation = onboarding;
 
   static final GoRouter router = GoRouter(
@@ -159,8 +161,8 @@ class AppRouter {
                 builder: (context, state) => ListerDashboardScreen(),
               ),
               GoRoute(
-                path: listerCreateListing,
-                builder: (context, state) => CreateListingScreen(),
+                path: listerAddListing,
+                builder: (context, state) => CreateListingFlowScreen(),
               ),
               GoRoute(
                 path: listerPropertyReviews,
@@ -170,6 +172,10 @@ class AppRouter {
                 path: listerTrustVerification,
                 builder: (context, state) => TrustVerificationScreen(),
               ),
+              GoRoute(
+                path: payout,
+                builder: (context, state) => PayoutScreen(),
+              )
             ],
           ),
           StatefulShellBranch(
