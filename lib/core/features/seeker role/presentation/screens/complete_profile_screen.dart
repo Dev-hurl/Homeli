@@ -259,8 +259,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                         ],
                       ),
                       SizedBox(height: 8),
-                      TextField(
+                      CustomTextFormField(
                         controller: _occupationController,
+                        hintText: '',
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: colorScheme.surface,
@@ -350,16 +351,12 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                         ],
                       ),
                       SizedBox(height: 8),
-                      TextField(
+                      CustomTextFormField(
                         controller: _bioController,
+                        hintText: '',
                         maxLength: _bioMaxLength,
                         maxLines: 4,
-                        buildCounter: (
-                          _, {
-                          required currentLength,
-                          required isFocused,
-                          maxLength,
-                        }) => null,
+                        showCounter: false,
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: colorScheme.surface,

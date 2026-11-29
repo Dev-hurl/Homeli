@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:homeli/core/widgets/custom_text_form_field.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/listing_draft.dart';
 import 'package:homeli/core/features/lister%20role/presentation/widgets/listing_flow_widgets.dart';
+import 'package:homeli/core/features/lister%20role/presentation/widgets/listing_media_widgets.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -65,8 +67,9 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
     final picked = await _picker.pickMultiImage(imageQuality: 85);
     if (picked.isEmpty || !mounted) return;
     draft.addMedia(picked.take(remaining).map((x) => File(x.path)).toList());
-    if (picked.length > remaining)
+    if (picked.length > remaining) {
       _snack('Only $remaining more photos fit. Extras were skipped.');
+    }
   }
 
   Future<void> _replaceMain() async {
@@ -86,13 +89,12 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Room label'),
-        content: TextField(
+        content: CustomTextFormField(
           controller: controller,
+          hintText: 'e.g. Living, Master Suite',
           autofocus: true,
           maxLength: 20,
-          decoration: const InputDecoration(
-            hintText: 'e.g. Living, Master Suite',
-          ),
+          showCounter: false,
         ),
         actions: [
           TextButton(
@@ -327,14 +329,14 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                       scrollDirection: Axis.horizontal,
                       buildDefaultDragHandles: false,
                       itemCount: thumbs.length,
-                      onReorder: (oldIndex, newIndex) {
+                      onReorderItem: (oldIndex, newIndex) {
                         if (newIndex > oldIndex) newIndex -= 1;
                         draft.reorder(
                           oldIndex + 1,
                           newIndex + 1,
                         ); // +1: index 0 is the main image
                       },
-                      footer: _AddMediaTile(
+                      footer: AddListingMediaTile(
                         enabled: draft.media.length < ListingDraft.maxMedia,
                         onTap: _pickMedia,
                       ),
@@ -343,7 +345,7 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                         return Padding(
                           key: ObjectKey(item),
                           padding: const EdgeInsets.only(right: 8),
-                          child: _Thumb(
+                          child: ListingMediaThumbnail(
                             item: item,
                             index: i,
                             onTap: () => draft.makeMain(i + 1),
@@ -392,18 +394,13 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  TextField(
+                  CustomTextFormField(
                     controller: _titleController,
+                    hintText: 'e.g. Luxury 4-Bedroom Duplex in Lekki',
                     maxLength: 80,
-                    buildCounter: (
-                      _, {
-                      required currentLength,
-                      required isFocused,
-                      maxLength,
-                    }) => null,
+                    showCounter: false,
                     decoration: listingFieldDecoration(
                       context,
-                      hint: 'e.g. Luxury 4-Bedroom Duplex in Lekki',
                     ),
                     onChanged: (v) => draft.update(() => draft.title = v),
                   ),
@@ -429,12 +426,15 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                     ),
                     child: Column(
                       children: [
-                        TextField(
+                        CustomTextFormField(
                           controller: _descriptionController,
+                          hintText:
+                              'Describe the space, the light, the neighborhood...',
                           maxLines: 6,
                           minLines: 5,
                           decoration: const InputDecoration(
-                            hintText: 'Describe the space, the light, the neighborhood...',
+                            hintText:
+                                'Describe the space, the light, the neighborhood...',
                             border: InputBorder.none,
                             contentPadding: EdgeInsets.all(14),
                           ),
@@ -648,8 +648,9 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                     subtitle: 'Pin precise GPS coordinates for tour guidance',
                   ),
                   const SizedBox(height: 12),
-                  TextField(
+                  CustomTextFormField(
                     controller: _addressController,
+                    hintText: 'Street, area, city',
                     decoration: listingFieldDecoration(
                       context,
                       hint: 'Street, area, city',
@@ -872,133 +873,6 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                     ),
                   ),
                 ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Thumb extends StatelessWidget {
-  final ListingMedia item;
-  final int index;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-  final VoidCallback onRemove;
-  const _Thumb({
-    required this.item,
-    required this.index,
-    required this.onTap,
-    required this.onLongPress,
-    required this.onRemove,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return SizedBox(
-      width: 82,
-      child: GestureDetector(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.file(item.file, fit: BoxFit.cover),
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black26,
-                        Colors.transparent,
-                        Colors.black54,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 4,
-                left: 4,
-                child: ReorderableDragStartListener(
-                  index: index,
-                  child: const Icon(
-                    Icons.drag_indicator,
-                    size: 16,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 4,
-                right: 4,
-                child: GestureDetector(
-                  onTap: onRemove,
-                  child: const Icon(Icons.close, size: 16, color: Colors.white),
-                ),
-              ),
-              if (item.label.isNotEmpty)
-                Positioned(
-                  left: 6,
-                  right: 6,
-                  bottom: 6,
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AddMediaTile extends StatelessWidget {
-  final bool enabled;
-  final VoidCallback onTap;
-  const _AddMediaTile({required this.enabled, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: Container(
-        width: 82,
-        decoration: BoxDecoration(
-          color: colorScheme.surface,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.add_a_photo_outlined,
-              size: 22,
-              color: enabled
-                  ? colorScheme.secondary
-                  : colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '+ Add Media',
-              style: textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w600,
               ),
             ),
           ],

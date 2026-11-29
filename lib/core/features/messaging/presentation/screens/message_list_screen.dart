@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homeli/core/features/messaging/models/conversation_model.dart';
 import 'package:homeli/core/routing/app_router.dart';
+import 'package:homeli/core/widgets/custom_text_form_field.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 class MessagesListScreen extends StatefulWidget {
@@ -82,8 +83,9 @@ class _MessagesListScreenState extends State<MessagesListScreen> {
                 ],
               ),
               SizedBox(height: 20),
-              TextField(
+              CustomTextFormField(
                 controller: _searchController,
+                hintText: 'Search conversations or listings...',
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: colorScheme.surfaceContainerLow,

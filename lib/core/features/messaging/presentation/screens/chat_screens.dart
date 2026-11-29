@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homeli/core/features/messaging/models/chat_message_model.dart';
 import 'package:homeli/core/features/messaging/presentation/widgets/chat_bubble.dart';
+import 'package:homeli/core/widgets/custom_text_form_field.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -197,8 +198,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                     SizedBox(width: 8),
                     Expanded(
-                      child: TextField(
+                      child: CustomTextFormField(
                         controller: _messageController,
+                        hintText: 'Type a message...',
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: colorScheme.surfaceContainerLow,

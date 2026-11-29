@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:homeli/core/widgets/custom_text_form_field.dart';
 import 'package:homeli/core/features/seeker%20role/models/review_category_model.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -390,16 +391,12 @@ class _LeaveReviewScreenState extends State<LeaveReviewScreen> {
                     ],
                   ),
                   SizedBox(height: 8),
-                  TextField(
+                  CustomTextFormField(
                     controller: _reviewController,
+                    hintText: '',
                     maxLines: 5,
                     maxLength: _maxReviewLength,
-                    buildCounter: (
-                      _, {
-                      required currentLength,
-                      required isFocused,
-                      maxLength,
-                    }) => null,
+                    showCounter: false,
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: colorScheme.surface,

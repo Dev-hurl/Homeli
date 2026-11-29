@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homeli/core/routing/app_router.dart';
+import 'package:homeli/core/widgets/custom_text_form_field.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 class SearchFiltersScreen extends StatefulWidget {
@@ -121,8 +122,9 @@ class _SearchFiltersScreenState extends State<SearchFiltersScreen> {
                           ),
                         ),
                         SizedBox(height: 8),
-                        TextField(
+                        CustomTextFormField(
                           controller: _destinationController,
+                          hintText: '',
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: colorScheme.surfaceContainerLow,

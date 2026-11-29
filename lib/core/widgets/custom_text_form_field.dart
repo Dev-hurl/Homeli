@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 class CustomTextFormField extends StatefulWidget {
@@ -18,6 +19,16 @@ class CustomTextFormField extends StatefulWidget {
     this.showPasswordToggle = false,
     this.readOnly = false,
     this.maxLines = 1,
+    this.minLines = 1,
+    this.maxLength,
+    this.showCounter = true,
+    this.autofocus = false,
+    this.textAlign = TextAlign.start,
+    this.inputFormatters,
+    this.decoration,
+    this.style,
+    this.onChanged,
+    this.onSubmitted,
   });
 
   final TextEditingController controller;
@@ -34,6 +45,16 @@ class CustomTextFormField extends StatefulWidget {
   final bool showPasswordToggle;
   final bool readOnly;
   final int maxLines;
+  final int? minLines;
+  final int? maxLength;
+  final bool showCounter;
+  final bool autofocus;
+  final TextAlign textAlign;
+  final List<TextInputFormatter>? inputFormatters;
+  final InputDecoration? decoration;
+  final TextStyle? style;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   State<CustomTextFormField> createState() => _CustomTextFormFieldState();
@@ -70,6 +91,39 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
       effectiveSuffixIcon = widget.suffixIcon;
     }
 
+    final inputDecoration =
+        widget.decoration ??
+        InputDecoration(
+          hintText: widget.hintText,
+          hintStyle: textTheme.labelLarge?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+          filled: true,
+          fillColor: widget.fillColor ?? colorScheme.surfaceContainerLow,
+          prefixIcon: widget.prefixIcon,
+          suffixIcon: effectiveSuffixIcon,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: colorScheme.secondary, width: 1),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: colorScheme.error, width: 1.2),
+          ),
+        );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -90,7 +144,9 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
           ),
           child: TextFormField(
             maxLines: widget.maxLines,
-            minLines: 1,
+            minLines: widget.minLines,
+            maxLength: widget.maxLength,
+            autofocus: widget.autofocus,
             readOnly: widget.readOnly,
             controller: widget.controller,
             obscureText: widget.showPasswordToggle
@@ -99,40 +155,19 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
             keyboardType: widget.keyboardType,
             textInputAction: widget.textInputAction,
             validator: widget.validator,
-            style: textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w500,
-              color: colorScheme.onSurface,
-            ),
-            decoration: InputDecoration(
-              hintText: widget.hintText,
-              hintStyle: textTheme.labelLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-              filled: true,
-              fillColor: widget.fillColor ?? colorScheme.surfaceContainerLow,
-              prefixIcon: widget.prefixIcon,
-              suffixIcon: effectiveSuffixIcon,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 16,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: colorScheme.secondary, width: 1),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: colorScheme.error, width: 1.2),
-              ),
-            ),
+            textAlign: widget.textAlign,
+            inputFormatters: widget.inputFormatters,
+            style:
+                widget.style ??
+                textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: colorScheme.onSurface,
+                ),
+            onChanged: widget.onChanged,
+            onFieldSubmitted: widget.onSubmitted,
+            decoration: widget.showCounter
+                ? inputDecoration
+                : inputDecoration.copyWith(counterText: ''),
           ),
         ),
       ],

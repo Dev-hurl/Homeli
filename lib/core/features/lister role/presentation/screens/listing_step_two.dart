@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:homeli/core/widgets/custom_text_form_field.dart';
+import 'package:homeli/core/features/lister%20role/models/listing_step_two_model.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/listing_draft.dart';
 import 'package:homeli/core/features/lister%20role/presentation/widgets/listing_flow_widgets.dart';
+import 'package:homeli/core/features/lister%20role/presentation/widgets/listing_step_two_widgets.dart';
 import 'package:provider/provider.dart';
 
 class ListingStepTwoScreen extends StatefulWidget {
@@ -13,51 +16,6 @@ class ListingStepTwoScreen extends StatefulWidget {
 }
 
 class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
-  static const _amenityOptions = [
-    (
-      'High-grade POP Ceiling with Ambient LED Cove',
-      'Architectural layered ceiling, perimeter wall lighting and dimmable ambient cove.',
-      Icons.lightbulb_outline,
-    ),
-    (
-      'Automated Motorized Security Gate + Intercom',
-      'Remote sensors, two-way audio gate station and keypad override.',
-      Icons.meeting_room_outlined,
-    ),
-    (
-      'Fitted Italian Cabinetry & Quartz Pantry',
-      'Soft-close joinery, high-capacity dry pantry and quartz worktops.',
-      Icons.kitchen_outlined,
-    ),
-    (
-      'Full Architectural POP Wall Moulding & Niches',
-      'Bespoke wall accents and integrated gallery lighting.',
-      Icons.photo_library_outlined,
-    ),
-    (
-      'Water Treatment Plant / Reverse Osmosis',
-      'Multi-stage borehole purification & sediment filtration.',
-      Icons.water_drop_outlined,
-    ),
-    (
-      'Inverter / Solar Backup Pre-wiring Conduit',
-      'Dedicated battery trunking and ATS panel for seamless switchover.',
-      Icons.solar_power_outlined,
-    ),
-    (
-      'Dedicated Transformer (500kVA)',
-      'Independent feeder line minimizing local grid outages.',
-      Icons.bolt,
-    ),
-  ];
-
-  static const _paymentTerms = ['Annually', 'Bi-annually', 'Monthly'];
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  static const _windows = [
-    ('Morning Slot', '10:00am - 1:00pm'),
-    ('Afternoon Slot', '2:00pm - 5:00pm'),
-  ];
-
   final _customAmenityController = TextEditingController();
   final _priceController = TextEditingController();
   final _serviceController = TextEditingController();
@@ -195,7 +153,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: _SpecCard(
+                        child: ListingSpecCard(
                           label: 'BEDROOMS',
                           icon: Icons.bed_outlined,
                           value: draft.bedrooms,
@@ -210,7 +168,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _SpecCard(
+                        child: ListingSpecCard(
                           label: 'BATHROOMS',
                           icon: Icons.shower_outlined,
                           value: draft.bathrooms,
@@ -230,7 +188,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: _SpecCard(
+                        child: ListingSpecCard(
                           label: 'KITCHEN',
                           icon: Icons.kitchen_outlined,
                           value: draft.kitchens,
@@ -245,7 +203,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _SpecCard(
+                        child: ListingSpecCard(
                           label: 'PARKING',
                           icon: Icons.directions_car_outlined,
                           value: draft.parking,
@@ -272,8 +230,10 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ..._amenityOptions.map((option) {
-                    final (title, description, icon) = option;
+                  ...ListingStepTwoData.amenities.map((option) {
+                    final title = option.title;
+                    final description = option.description;
+                    final icon = option.icon;
                     final selected = draft.amenities.contains(title);
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -370,13 +330,11 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: TextField(
+                              child: CustomTextFormField(
                                 controller: _customAmenityController,
+                                hintText: 'e.g. Swimming Pool, Gazebo, Maid\'s Quarters',
                                 onSubmitted: (_) => _addCustomAmenity(),
-                                decoration: listingFieldDecoration(
-                                  context,
-                                  hint: 'e.g. Swimming Pool, Gazebo, Maid\'s Quarters',
-                                ),
+                                decoration: listingFieldDecoration(context),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -514,8 +472,9 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                         ),
                         const SizedBox(height: 8),
                         if (_editingPrice)
-                          TextField(
+                          CustomTextFormField(
                             controller: _priceController,
+                            hintText: '0',
                             autofocus: true,
                             keyboardType: TextInputType.number,
                             inputFormatters: [
@@ -579,12 +538,16 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                         ),
                         const SizedBox(height: 8),
                         Row(
-                          children: _paymentTerms.map((term) {
+                          children: ListingStepTwoData.paymentTerms.map((term) {
                             final selected = draft.paymentTerm == term;
                             return Expanded(
                               child: Padding(
                                 padding: EdgeInsets.only(
-                                  right: term == _paymentTerms.last ? 0 : 8,
+                                  right:
+                                      term ==
+                                          ListingStepTwoData.paymentTerms.last
+                                      ? 0
+                                      : 8,
                                 ),
                                 child: GestureDetector(
                                   onTap: () => draft.update(
@@ -649,7 +612,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        _FeeRow(
+                        ListingFeeRow(
                           title: 'Base Annual Rent',
                           trailing: Text(
                             money(draft.basePrice),
@@ -658,7 +621,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                             ),
                           ),
                         ),
-                        _FeeRow(
+                        ListingFeeRow(
                           title: 'Caution Fee (10% Security Deposit)',
                           subtitle: 'Refundable via Homeli Escrow vault',
                           trailing: Text(
@@ -668,13 +631,14 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                             ),
                           ),
                         ),
-                        _FeeRow(
+                        ListingFeeRow(
                           title: 'Service Charge Fee',
                           subtitle: 'Estate security, communal power & waste',
                           trailing: SizedBox(
                             width: 130,
-                            child: TextField(
+                            child: CustomTextFormField(
                               controller: _serviceController,
+                              hintText: '0',
                               textAlign: TextAlign.end,
                               keyboardType: TextInputType.number,
                               inputFormatters: [
@@ -695,7 +659,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                             ),
                           ),
                         ),
-                        _FeeRow(
+                        ListingFeeRow(
                           title: 'Agent Legal & Documentation (10%)',
                           subtitle: 'Tenancy deed stamp duty & registration',
                           trailing: Text(
@@ -705,7 +669,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                             ),
                           ),
                         ),
-                        _FeeRow(
+                        ListingFeeRow(
                           title: 'Homeli Escrow & Dispute Shield',
                           badge: 'FREE',
                           trailing: Text(
@@ -857,7 +821,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
-                            children: _days.map((day) {
+                            children: ListingStepTwoData.viewingDays.map((day) {
                               final selected = draft.viewingDays.contains(day);
                               return GestureDetector(
                                 onTap: () => draft.update(
@@ -899,15 +863,25 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                           ),
                           const SizedBox(height: 8),
                           Row(
-                            children: _windows.map((window) {
-                              final (name, time) = window;
+                            children: ListingStepTwoData.viewingWindows.map((
+                              window,
+                            ) {
+                              final name = window.title;
+                              final time = window.hours;
                               final selected = draft.viewingWindows.contains(
                                 name,
                               );
                               return Expanded(
                                 child: Padding(
                                   padding: EdgeInsets.only(
-                                    right: name == _windows.last.$1 ? 0 : 8,
+                                    right:
+                                        name ==
+                                            ListingStepTwoData
+                                                .viewingWindows
+                                                .last
+                                                .title
+                                        ? 0
+                                        : 8,
                                   ),
                                   child: GestureDetector(
                                     onTap: () => draft.update(
@@ -1040,170 +1014,6 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SpecCard extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final num value;
-  final String caption;
-  final VoidCallback onMinus;
-  final VoidCallback onPlus;
-  const _SpecCard({
-    required this.label,
-    required this.icon,
-    required this.value,
-    required this.caption,
-    required this.onMinus,
-    required this.onPlus,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final display = value % 1 == 0
-        ? value.toInt().toString()
-        : value.toString();
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-              Icon(icon, size: 18, color: colorScheme.secondary),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _StepperButton(icon: Icons.remove, onTap: onMinus),
-              Text(
-                display,
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              _StepperButton(icon: Icons.add, onTap: onPlus),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            caption,
-            style: textTheme.labelSmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StepperButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  const _StepperButton({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHigh,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, size: 18),
-      ),
-    );
-  }
-}
-
-class _FeeRow extends StatelessWidget {
-  final String title;
-  final String? subtitle;
-  final String? badge;
-  final Widget trailing;
-  const _FeeRow({
-    required this.title,
-    this.subtitle,
-    this.badge,
-    required this.trailing,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(child: Text(title, style: textTheme.bodyMedium)),
-                    if (badge != null) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          badge!,
-                          style: textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                if (subtitle != null)
-                  Text(
-                    subtitle!,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          trailing,
-        ],
       ),
     );
   }
