@@ -480,16 +480,16 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  const FlowSectionTitle(
+                  SizedBox(height: 24),
+                  FlowSectionTitle(
                     title: 'Property Classification / Type',
                     required: true,
                     subtitle: 'Select dominant architectural archetype',
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
                   GridView.builder(
                     shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
+                    physics: NeverScrollableScrollPhysics(),
                     itemCount: _classifications.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
@@ -740,7 +740,7 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                               fit: StackFit.expand,
                               children: [
                                 Image.asset(
-                                  'assets/images/map_placeholder.png',
+                                  'assets/images/map-placeholder.png',
                                   fit: BoxFit.cover,
                                 ),
                                 Center(
