@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart';
 class ListingMedia {
   final File file;
   String label;
-  ListingMedia({required this.file, this.label = ''});
+  String? uploadedPath;
+  ListingMedia({required this.file, this.label = '', this.uploadedPath});
 }
 
 String formatMoney(int value) {
@@ -22,6 +23,7 @@ String currencySymbol(String currency) => currency == 'USD' ? '\$' : '₦';
 
 class ListingDraft extends ChangeNotifier {
   static const int maxMedia = 15;
+  String? listingId;
 
   // Step 1
   final List<ListingMedia> media = [];

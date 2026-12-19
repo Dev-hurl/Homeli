@@ -4,7 +4,6 @@ import 'package:homeli/core/features/auth/presentation/screens/registration/otp_
 import 'package:homeli/core/features/auth/presentation/screens/registration/role_setup_screen.dart';
 import 'package:homeli/core/features/auth/presentation/screens/registration/sign_in_screen.dart';
 import 'package:homeli/core/features/auth/presentation/screens/registration/sign_up_screen.dart';
-import 'package:homeli/core/features/lister%20role/models/payout_screen.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/create_listing_flow_screen.dart';
 import 'package:homeli/core/features/shared/identity/presentation/screens/activate_role_screen.dart';
 import 'package:homeli/core/features/shared/notifications/widgets/notification_settings.dart';
@@ -24,6 +23,7 @@ import 'package:homeli/core/features/seeker%20role/presentation/screens/saved_sa
 import 'package:homeli/core/features/seeker%20role/presentation/screens/search_filter_screen.dart';
 import 'package:homeli/core/features/seeker%20role/presentation/screens/seeker_home_screen.dart';
 import 'package:homeli/core/features/shared/notifications/notification_screen.dart';
+import 'package:homeli/core/features/shared/settings/presentation/screens/direct_payout_screen.dart';
 import 'package:homeli/core/features/shared/settings/presentation/screens/edit_identity_screen.dart';
 import 'package:homeli/core/widgets/app_shell.dart';
 
@@ -92,7 +92,7 @@ class AppRouter {
   static const notificationSettings = '/shared/notification-settings';
   static const support = '/shared/support';
   static const activateRole = '/shared/activate-role';
-  static const payout = '/lister/payout';
+  static const payout = '/shared/payout';
   static String initialLocation = onboarding;
 
   static final GoRouter router = GoRouter(
@@ -172,10 +172,6 @@ class AppRouter {
                 path: listerTrustVerification,
                 builder: (context, state) => TrustVerificationScreen(),
               ),
-              GoRoute(
-                path: payout,
-                builder: (context, state) => PayoutScreen(),
-              )
             ],
           ),
           StatefulShellBranch(
@@ -258,6 +254,10 @@ class AppRouter {
           GoRoute(
             path: 'notification-settings',
             builder: (context, state) => NotificationSettings(),
+          ),
+          GoRoute(
+            path: payout,
+            builder: (context, state) => DirectPayoutScreen(),
           ),
           GoRoute(
             path: 'activate-role',

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 class StepProgressBar extends StatelessWidget {
   final int filled;
   final int total;
+
   const StepProgressBar({super.key, required this.filled, required this.total});
 
   @override
@@ -33,6 +35,7 @@ class FlowSectionTitle extends StatelessWidget {
   final bool required;
   final String? subtitle;
   final Widget? trailing;
+
   const FlowSectionTitle({
     super.key,
     required this.title,
@@ -71,7 +74,7 @@ class FlowSectionTitle extends StatelessWidget {
           ],
         ),
         if (subtitle != null) ...[
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Text(
             subtitle!,
             style: textTheme.labelMedium?.copyWith(
@@ -86,20 +89,21 @@ class FlowSectionTitle extends StatelessWidget {
 
 class FlowFooter extends StatelessWidget {
   final Widget child;
+
   const FlowFooter({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 16,
-            offset: const Offset(0, -4),
+            offset: Offset(0, -4),
           ),
         ],
       ),
@@ -108,10 +112,109 @@ class FlowFooter extends StatelessWidget {
   }
 }
 
+class ListingChoiceCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final dynamic icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const ListingChoiceCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? colorScheme.primary : Colors.transparent,
+            width: 1.5,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              height: 40,
+              width: 40,
+              decoration: BoxDecoration(
+                color: selected
+                    ? colorScheme.primary
+                    : colorScheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                size: 20,
+                color: selected ? Colors.black : colorScheme.secondary,
+              ),
+            ),
+
+            SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: selected
+                          ? colorScheme.secondary
+                          : colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              height: 22,
+              width: 22,
+              decoration: BoxDecoration(
+                color: selected
+                    ? colorScheme.primary
+                    : colorScheme.surfaceContainerHigh,
+                shape: BoxShape.circle,
+              ),
+              child: selected
+                  ? Icon(Icons.check, size: 14, color: Colors.black)
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class RoundAction extends StatelessWidget {
-  final IconData icon;
+  final dynamic icon;
   final VoidCallback onTap;
   final Color? iconColor;
+
   const RoundAction({
     super.key,
     required this.icon,
@@ -121,15 +224,22 @@ class RoundAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        padding: EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceBright,
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 18, color: iconColor ?? Colors.black87),
+        child: Icon(
+          icon,
+          size: 18,
+          color: iconColor ?? colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -148,7 +258,7 @@ InputDecoration listingFieldDecoration(
     fillColor: colorScheme.surface,
     prefixIcon: prefixIcon,
     suffixIcon: suffixIcon,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide.none,
