@@ -99,6 +99,7 @@ class FlowFooter extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),

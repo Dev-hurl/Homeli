@@ -1,20 +1,45 @@
 import 'package:flutter/material.dart';
-import 'package:homeli/core/constants/app_colors.dart';
-import 'package:homeli/core/features/lister%20role/models/active_listing_model.dart';
+import 'package:homeli/core/features/lister%20role/models/lister_listing_model.dart';
+import 'package:homeli/core/features/lister%20role/presentation/screens/listing_draft.dart';
 
 class ActiveListingCard extends StatelessWidget {
-  final ActiveListingModel activeListing;
-  const ActiveListingCard({super.key, required this.activeListing});
+  final ListerListing listing;
+  final String? imageUrl;
+  final ValueChanged<bool> onToggle;
+
+  const ActiveListingCard({
+    super.key,
+    required this.listing,
+    required this.imageUrl,
+    required this.onToggle,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final isActive = listing.status == 'active';
+    final priceText = listing.price == null
+        ? 'Price not set'
+        : '${currencySymbol(listing.currency)}${formatMoney(listing.price!)}';
+    final facts = [
+      if (listing.bedrooms != null) '${_fmtNum(listing.bedrooms!)} beds',
+      if (listing.bathrooms != null) '${_fmtNum(listing.bathrooms!)} baths',
+      if (listing.classification != null) listing.classification!,
+    ];
 
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.secondary.withValues(alpha: 0.05),
+            blurRadius: 16,
+            offset: Offset(0, 4),
+          ),
+          
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -22,82 +47,80 @@ class ActiveListingCard extends StatelessWidget {
         children: [
           Stack(
             children: [
-              Image.asset(
-                activeListing.imagePath,
+              _imageOrPlaceholder(
+                context,
+                imageUrl,
                 width: double.infinity,
-                height: 160,
-                fit: BoxFit.cover,
+                height: 170,
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                      ],
+                    ),
+                  ),
+                ),
               ),
               Positioned(
                 top: 12,
                 left: 12,
-                child: Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: colorScheme.surface,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: AppColors.success,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            'Active',
-                            style: textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (activeListing.badge != null) ...[
-                      SizedBox(width: 6),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
+                        width: 6,
+                        height: 6,
                         decoration: BoxDecoration(
-                          color: colorScheme.primary,
-                          borderRadius: BorderRadius.circular(12),
+                          color: isActive ? Colors.green : Colors.grey,
+                          shape: BoxShape.circle,
                         ),
-                        child: Text(
-                          activeListing.badge!,
-                          style: textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isActive ? 'Active' : 'Paused',
+                        style: textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
-                  ],
+                  ),
                 ),
               ),
               Positioned(
                 bottom: 12,
                 left: 12,
+                right: 130,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      activeListing.location,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                      listing.address ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelSmall?.copyWith(
                         color: colorScheme.surface,
                       ),
                     ),
                     Text(
-                      activeListing.title,
-                      style: textTheme.headlineSmall?.copyWith(
+                      listing.title ?? 'Untitled listing',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.surface,
                         fontWeight: FontWeight.w700,
                       ),
@@ -112,18 +135,19 @@ class ActiveListingCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      activeListing.price,
-                      style: textTheme.headlineSmall?.copyWith(
+                      priceText,
+                      style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text(
-                      '/month',
-                      style: textTheme.labelLarge?.copyWith(
-                        color: colorScheme.surface,
+                    if (listing.price != null)
+                      Text(
+                        '/${listing.pricePeriod}',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colorScheme.surface,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -134,20 +158,23 @@ class ActiveListingCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: activeListing.stats
+                if (facts.isNotEmpty)
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: facts
                         .map(
-                          (stat) => Padding(
-                            padding: EdgeInsets.only(right: 12),
+                          (fact) => Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.surfaceContainerLow,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                             child: Text(
-                              stat,
+                              fact,
                               style: textTheme.labelLarge?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: colorScheme.onSurfaceVariant,
@@ -157,8 +184,7 @@ class ActiveListingCard extends StatelessWidget {
                         )
                         .toList(),
                   ),
-                ),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -166,13 +192,15 @@ class ActiveListingCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            activeListing.visibilityLabel,
+                            isActive ? 'Listing Visibility' : 'Listing Paused',
                             style: textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           Text(
-                            activeListing.visibilitySubtitle,
+                            isActive
+                                ? 'Publicly bookable on search'
+                                : 'Hidden from search',
                             style: textTheme.labelLarge?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -181,15 +209,15 @@ class ActiveListingCard extends StatelessWidget {
                       ),
                     ),
                     Switch(
-                      value: activeListing.visibilityOn,
-                      onChanged: (_) {},
+                      value: isActive,
+                      onChanged: onToggle,
                       activeThumbColor: colorScheme.primary,
                     ),
                   ],
                 ),
                 SizedBox(height: 12),
                 Row(
-                  children: activeListing.actionButtons.map((label) {
+                  children: const ['Edit', 'Calendar', 'Promote'].map((label) {
                     return Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(right: 8),
@@ -197,7 +225,7 @@ class ActiveListingCard extends StatelessWidget {
                           onPressed: () {},
                           style: FilledButton.styleFrom(
                             backgroundColor: colorScheme.surfaceContainerLow,
-                            padding: EdgeInsets.symmetric(vertical: 10),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -218,6 +246,33 @@ class ActiveListingCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  String _fmtNum(num n) => n % 1 == 0 ? n.toInt().toString() : n.toString();
+
+  Widget _imageOrPlaceholder(
+    BuildContext context,
+    String? url, {
+    required double width,
+    required double height,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final placeholder = Container(
+      width: width,
+      height: height,
+      color: colorScheme.surfaceContainerHigh,
+      child: Icon(Icons.image_outlined, color: colorScheme.onSurfaceVariant),
+    );
+    if (url == null) return placeholder;
+    return Image.network(
+      url,
+      width: width,
+      height: height,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => placeholder,
+      loadingBuilder: (context, child, progress) =>
+          progress == null ? child : placeholder,
     );
   }
 }

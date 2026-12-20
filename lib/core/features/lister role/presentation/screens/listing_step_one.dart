@@ -1,9 +1,12 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:homeli/core/features/auth/service/listing_service.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/listing_draft.dart';
 import 'package:homeli/core/features/lister%20role/presentation/widgets/listing_flow_widgets.dart';
 import 'package:homeli/core/features/lister%20role/presentation/widgets/listing_step_one_widgets.dart';
+import 'package:homeli/core/features/lister%20role/providers/my_listing_provider.dart';
+import 'package:homeli/core/routing/app_router.dart';
 import 'package:homeli/core/widgets/custom_text_form_field.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
@@ -24,7 +27,6 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
   final _descriptionController = TextEditingController();
   final _addressController = TextEditingController();
   bool _mapExpanded = true;
-  bool _isSaving = false;
   ListingDraft get _draft => context.read<ListingDraft>();
 
   @override
@@ -98,22 +100,29 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
   }
 
   Future<void> _saveDraft() async {
-    if (_isSaving) return;
     final draft = _draft;
+    if (draft.isSaving) return;
     if (draft.title.trim().isEmpty && draft.media.isEmpty) {
       _snack('Add a title or a photo first.');
       return;
     }
-    setState(() => _isSaving = true);
+    draft.update(() => draft.isSaving = true);
     try {
       await ListingService().save(draft, publish: false);
-      draft.update(() => draft.lastSavedAt = DateTime.now());
-      if (mounted) _snack('Draft saved.');
+      draft.update(() {
+        draft.lastSavedAt = DateTime.now();
+        draft.isSaving = false;
+      });
+      await context.read<MyListingsProvider>().load(silent: true);
+      if (!mounted) return;
+      context.go(AppRouter.listerHome);
     } catch (e) {
       debugPrint('Save draft failed: $e');
       if (mounted) _snack(listingErrorMessage(e));
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted && draft.isSaving) {
+        draft.update(() => draft.isSaving = false);
+      }
     }
   }
 
@@ -143,44 +152,38 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                children: [
-                  _ListingStepHeader(
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                  ListingPropertyVisuals(
-                    draft: draft,
-                    onPick: _pickMedia,
-                    onReplaceMain: _replaceMain,
-                    onRename: _renameLabel,
-                  ),
-                  ListingIdentityDetails(
-                    draft: draft,
-                    titleController: _titleController,
-                    descriptionController: _descriptionController,
-                    addressController: _addressController,
-                    mapExpanded: _mapExpanded,
-                    onMapExpandedChanged: (expanded) =>
-                        setState(() => _mapExpanded = expanded),
-                    onDescriptionReset: () {
-                      _descriptionController.clear();
-                      draft.update(() => draft.description = '');
-                    },
-                    onSnack: _snack,
-                  ),
-                ],
-              ),
+            _ListingStepHeader(
+              colorScheme: colorScheme,
+              textTheme: textTheme,
+            ),
+            ListingPropertyVisuals(
+              draft: draft,
+              onPick: _pickMedia,
+              onReplaceMain: _replaceMain,
+              onRename: _renameLabel,
+            ),
+            ListingIdentityDetails(
+              draft: draft,
+              titleController: _titleController,
+              descriptionController: _descriptionController,
+              addressController: _addressController,
+              mapExpanded: _mapExpanded,
+              onMapExpandedChanged: (expanded) =>
+                  setState(() => _mapExpanded = expanded),
+              onDescriptionReset: () {
+                _descriptionController.clear();
+                draft.update(() => draft.description = '');
+              },
+              onSnack: _snack,
             ),
             FlowFooter(
               child: Row(
                 children: [
                   FilledButton.tonalIcon(
-                    onPressed: _isSaving? null: _saveDraft,
+                    onPressed: draft.isSaving ? null : _saveDraft,
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -203,7 +206,6 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
@@ -211,7 +213,7 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                       style: FilledButton.styleFrom(
                         backgroundColor: colorScheme.surfaceContainerHighest,
                         foregroundColor: colorScheme.onSecondary,
-                        padding: EdgeInsets.symmetric(
+                        padding: const EdgeInsets.symmetric(
                           vertical: 16,
                           horizontal: 20,
                         ),
@@ -230,8 +232,8 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          SizedBox(width: 6),
-                          HugeIcon(
+                          const SizedBox(width: 6),
+                          const HugeIcon(
                             icon: HugeIcons.strokeRoundedArrowRight02,
                             size: 16,
                           ),

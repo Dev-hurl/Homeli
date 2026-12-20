@@ -8,7 +8,8 @@ class CreateListingFlowScreen extends StatefulWidget {
   const CreateListingFlowScreen({super.key});
 
   @override
-  State<CreateListingFlowScreen> createState() => _CreateListingFlowScreenState();
+  State<CreateListingFlowScreen> createState() =>
+      _CreateListingFlowScreenState();
 }
 
 class _CreateListingFlowScreenState extends State<CreateListingFlowScreen> {
@@ -27,11 +28,16 @@ class _CreateListingFlowScreenState extends State<CreateListingFlowScreen> {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider.value(
       value: _draft,
-      child: PopScope(
-        canPop: _step == 0,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _goToStep(0); // system back on step 2 returns to step 1
-        },
+      child: ListenableBuilder(
+        listenable: _draft,
+        builder: (context, child) => PopScope(
+          canPop: _step == 0 && !_draft.isSaving,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop || _draft.isSaving) return;
+            _goToStep(0); // system back on step 2 returns to step 1
+          },
+          child: child!,
+        ),
         child: IndexedStack(
           index: _step,
           children: [

@@ -22,6 +22,21 @@ String formatMoney(int value) {
 String currencySymbol(String currency) => currency == 'USD' ? '\$' : '₦';
 
 class ListingDraft extends ChangeNotifier {
+
+  bool isSaving = false;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+  
   static const int maxMedia = 15;
   String? listingId;
 

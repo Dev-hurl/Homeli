@@ -47,8 +47,8 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
   }
 
   Future<void> _publish() async {
-    if (_isPublishing) return;
     final d = _draft;
+    if (d.isSaving) return;
     final problems = <String>[
       if (d.basePrice <= 0) 'a base price',
       if (d.openForInspection && d.viewingDays.isEmpty)
@@ -60,7 +60,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
       _snack('Still needed: ${problems.join(', ')}.');
       return;
     }
-    setState(() => _isPublishing = true);
+    d.update(() => d.isSaving = true);
     try {
       await ListingService().save(d, publish: true);
       if (!mounted) return;
@@ -70,7 +70,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
       debugPrint('Publish failed: $e');
       if (mounted) _snack(listingErrorMessage(e));
     } finally {
-      if (mounted) setState(() => _isPublishing = false);
+      d.update(() => d.isSaving = false);
     }
   }
 
@@ -96,68 +96,62 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                children: [
-                  _ListingStepTwoHeader(
-                    savedLabel: savedLabel,
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    'Specs, Amenities & Pricing',
-                    style: textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Configure verified architectural proportions, luxury bespoke inclusions, and total seeker move-in breakdown.',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  FlowSectionTitle(
-                    title: 'Core Space Specifications',
-                    trailing: Text(
-                      '$activeUnits UNITS ACTIVE',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colorScheme.secondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  ListingSpecsGrid(draft: draft),
-                  const SizedBox(height: 28),
-                  ListingAmenitiesSection(
-                    draft: draft,
-                    customController: _customAmenityController,
-                    onAdd: _addCustomAmenity,
-                  ),
-                  const SizedBox(height: 28),
-                  ListingPriceSection(
-                    draft: draft,
-                    priceController: _priceController,
-                    editingPrice: _editingPrice,
-                    onToggleEditing: () =>
-                        setState(() => _editingPrice = !_editingPrice),
-                  ),
-                  const SizedBox(height: 12),
-                  ListingFeeSummary(
-                    draft: draft,
-                    serviceController: _serviceController,
-                  ),
-                  const SizedBox(height: 12),
-                  ListingInspectionSection(draft: draft),
-                ],
+            _ListingStepTwoHeader(
+              savedLabel: savedLabel,
+              colorScheme: colorScheme,
+              textTheme: textTheme,
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Specs, Amenities & Pricing',
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
             ),
+            const SizedBox(height: 6),
+            Text(
+              'Configure verified architectural proportions, luxury bespoke inclusions, and total seeker move-in breakdown.',
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 24),
+            FlowSectionTitle(
+              title: 'Core Space Specifications',
+              trailing: Text(
+                '$activeUnits UNITS ACTIVE',
+                style: textTheme.labelSmall?.copyWith(
+                  color: colorScheme.secondary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            ListingSpecsGrid(draft: draft),
+            const SizedBox(height: 28),
+            ListingAmenitiesSection(
+              draft: draft,
+              customController: _customAmenityController,
+              onAdd: _addCustomAmenity,
+            ),
+            const SizedBox(height: 28),
+            ListingPriceSection(
+              draft: draft,
+              priceController: _priceController,
+              editingPrice: _editingPrice,
+              onToggleEditing: () =>
+                  setState(() => _editingPrice = !_editingPrice),
+            ),
+            const SizedBox(height: 12),
+            ListingFeeSummary(
+              draft: draft,
+              serviceController: _serviceController,
+            ),
+            const SizedBox(height: 12),
+            ListingInspectionSection(draft: draft),
             FlowFooter(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -178,10 +172,10 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: FilledButton(
-                          onPressed: _isPublishing ? null : _publish,
+                          onPressed: draft.isSaving ? null : _publish,
                           style: FilledButton.styleFrom(
                             backgroundColor: colorScheme.primary,
-                            foregroundColor: Colors.black,
+                            foregroundColor: colorScheme.secondaryContainer,
                             padding: const EdgeInsets.symmetric(vertical: 18),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(30),

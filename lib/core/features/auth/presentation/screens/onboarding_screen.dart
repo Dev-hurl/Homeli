@@ -43,7 +43,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool(AppRouter.hasSeenOnboardingPreferenceKey, true);
     if (!mounted) return;
-    context.go(AppRouter.roleSetup);
+    context.go(AppRouter.signIn);
   }
 
   void _onGetStartedPressed() {

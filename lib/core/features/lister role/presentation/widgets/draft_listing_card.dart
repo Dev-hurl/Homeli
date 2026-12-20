@@ -1,20 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:homeli/core/features/lister%20role/models/draft_listing_model.dart';
+import 'package:homeli/core/features/lister%20role/models/lister_listing_model.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 class DraftListingCard extends StatelessWidget {
-  final DraftListingModel draftListing;
-  const DraftListingCard({super.key, required this.draftListing});
+  final ListerListing listing;
+  final String? imageUrl;
+  final VoidCallback onTap;
+
+  const DraftListingCard({
+    super.key,
+    required this.listing,
+    required this.imageUrl,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final missing = listing.missingForPublish;
 
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.secondary.withValues(alpha: 0.05),
+            blurRadius: 16,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Padding(
         padding: EdgeInsets.all(16),
@@ -27,11 +43,11 @@ class DraftListingCard extends StatelessWidget {
                   flex: 1,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      draftListing.imagePath,
+                    child: _imageOrPlaceholder(
+                      context,
+                      imageUrl,
                       width: 100,
                       height: 100,
-                      fit: BoxFit.cover,
                     ),
                   ),
                 ),
@@ -47,26 +63,35 @@ class DraftListingCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: colorScheme.tertiary,
+                          color: colorScheme.primaryContainer.withValues(alpha: 0.6),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          draftListing.stepLabel,
-                          style: textTheme.labelSmall,
+                          'Draft',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colorScheme.surface,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       SizedBox(height: 4),
                       Text(
-                        draftListing.title,
+                        listing.title ?? 'Untitled listing',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: colorScheme.secondary,
                         ),
                       ),
                       Text(
-                        draftListing.note,
+                        missing.isEmpty
+                            ? 'Ready to publish'
+                            : 'Missing: ${missing.join(', ')}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: textTheme.labelLarge?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -75,31 +100,36 @@ class DraftListingCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: 10),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: colorScheme.tertiary.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  HugeIcon(
-                    icon: HugeIcons.strokeRoundedEdit02,
-                    size: 16,
-                    color: colorScheme.secondary,
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Finish listing to publish',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colorScheme.secondary,
-                        fontWeight: FontWeight.w700,
+            InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    HugeIcon(
+                      icon: HugeIcons.strokeRoundedEdit02,
+                      size: 16,
+                      strokeWidth: 2,
+                      color: colorScheme.onSurface,
+                    ),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Finish listing to publish',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(Icons.chevron_right, size: 18),
-                ],
+                    Icon(Icons.chevron_right, size: 18),
+                  ],
+                ),
               ),
             ),
           ],
@@ -107,4 +137,29 @@ class DraftListingCard extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget _imageOrPlaceholder(
+  BuildContext context,
+  String? url, {
+  required double width,
+  required double height,
+}) {
+  final colorScheme = Theme.of(context).colorScheme;
+  final placeholder = Container(
+    width: width,
+    height: height,
+    color: colorScheme.surfaceContainerHigh,
+    child: Icon(Icons.image_outlined, color: colorScheme.onSurfaceVariant),
+  );
+  if (url == null) return placeholder;
+  return Image.network(
+    url,
+    width: width,
+    height: height,
+    fit: BoxFit.cover,
+    errorBuilder: (_, _, _) => placeholder,
+    loadingBuilder: (context, child, progress) =>
+        progress == null ? child : placeholder,
+  );
 }
