@@ -88,6 +88,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                // TODO: Remove this help icon if it won't open a help or FAQ screen.
                 IconButton(
                   onPressed: () {},
                   icon: HugeIcon(
@@ -210,9 +211,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             ),
                             SizedBox(height: 4),
                             Text(
-                              _emailAddress.isEmpty
-                                  ? ''
-                                  : _emailAddress,
+                              _emailAddress.isEmpty ? '' : _emailAddress,
                               style: textTheme.labelMedium?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -235,11 +234,12 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   subtitle: 'Name, phone, avatar, role bio',
                   onTap: () => context.push(AppRouter.editIdentityScreen),
                 ),
+                // TODO: Remove this row if role switching already lives elsewhere.
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedUserGroup,
                   title: 'Dual-Role Management',
                   subtitle: 'Active as Seeker & Lister',
-                  onTap: () {} ,
+                  onTap: () {},
                 ),
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedShieldUser,
@@ -253,6 +253,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
             _SettingsSection(
               title: 'PREFERENCES & EXPERIENCES',
               children: [
+                // TODO: Remove this fake switch until notification preferences are persisted.
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedNotification01,
                   title: 'Notification Settings',
@@ -261,18 +262,21 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   switchValue: true,
                   onSwitchChanged: (_) {},
                 ),
+                // TODO: Remove this no-op row unless currency and region selection is implemented.
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedCoins01,
                   title: 'Currency & Region',
                   subtitle: 'USD (\$) • New York, EST',
                   onTap: () {},
                 ),
+                // TODO: Remove this no-op row unless distance unit preferences are implemented.
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedRuler,
                   title: 'Search & Distance Units',
                   subtitle: 'Miles (mi)',
                   onTap: () {},
                 ),
+                // TODO: Remove this toggle or connect it to the app theme if theme control is needed.
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedMoon02,
                   title: 'Dark Mode',
@@ -287,6 +291,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
             _SettingsSection(
               title: 'SECURITY & PAYOUTS',
               children: [
+                // TODO: Remove this fake toggle until biometric login is connected.
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedFingerPrint,
                   title: 'Login Security & Biometrics',
@@ -296,12 +301,14 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   onSwitchChanged: (_) {},
                 ),
                 if (isLister)
+                  // TODO: Remove this row unless payouts and escrow have a destination screen.
                   _SettingsRow(
                     icon: HugeIcons.strokeRoundedBank,
                     title: 'Direct Payouts & Escrow',
                     subtitle: 'Chase •••• 4120 Connected',
                     onTap: () {},
                   ),
+                // TODO: Remove this no-op row unless app permissions have a real settings screen.
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedSquareLock02,
                   title: 'Privacy & Permissions',
@@ -314,6 +321,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
             _SettingsSection(
               title: 'SUPPORT & LEGAL',
               children: [
+                // TODO: Remove this row if a dedicated support flow is not available yet.
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedHeadphones,
                   title: 'Homeli Support',
@@ -321,12 +329,14 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   onTap: () {},
                 ),
                 if (isLister)
+                  // TODO: Remove this row unless host protection details are implementable.
                   _SettingsRow(
                     icon: HugeIcons.strokeRoundedShieldUser,
                     title: 'Host Guarantee & Protection',
                     subtitle: '\$50,000 policy applied automatically',
                     onTap: () {},
                   ),
+                // TODO: Remove this static version row unless build/version info is shown dynamically.
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedInformationCircle,
                   title: 'App Version',
@@ -371,6 +381,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            // TODO: Remove or implement account deletion and privacy-data controls before shipping.
             Center(
               child: Text(
                 'Delete Account & Privacy Data',

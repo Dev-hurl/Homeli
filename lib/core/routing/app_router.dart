@@ -25,6 +25,7 @@ import 'package:homeli/core/features/seeker%20role/presentation/screens/seeker_h
 import 'package:homeli/core/features/shared/notifications/notification_screen.dart';
 import 'package:homeli/core/features/shared/settings/presentation/screens/direct_payout_screen.dart';
 import 'package:homeli/core/features/shared/settings/presentation/screens/edit_identity_screen.dart';
+import 'package:homeli/core/features/shared/settings/presentation/screens/faq_screen.dart';
 import 'package:homeli/core/widgets/app_shell.dart';
 
 enum UserRole { seeker, lister }
@@ -93,6 +94,7 @@ class AppRouter {
   static const support = '/shared/support';
   static const activateRole = '/shared/activate-role';
   static const payout = '/shared/payout';
+  static const faq = '/shared/faq';
   static String initialLocation = onboarding;
 
   static final GoRouter router = GoRouter(
@@ -270,6 +272,10 @@ class AppRouter {
               email: '',
               phone: '',
             ),
+          ),
+          GoRoute(
+            path: faq,
+            builder: (context, state) => FaqScreen(),
           ),
         ],
       ),

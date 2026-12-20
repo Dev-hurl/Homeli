@@ -187,17 +187,12 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                               borderRadius: BorderRadius.circular(30),
                             ),
                           ),
-                          child: _isPublishing
-                              ? Text(
-                                  'Publish Listing',
-                                  style: textTheme.labelLarge?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                )
-                              : CircularProgressIndicator(
-                                  color: colorScheme.surfaceBright,
-                                  strokeWidth: 2,
-                                ),
+                          child: Text(
+                            'Publish Listing',
+                            style: textTheme.labelLarge?.copyWith(
+                              color: colorScheme.surface,
+                            ),
+                          ),
                         ),
                       ),
                     ],

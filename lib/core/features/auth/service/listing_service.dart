@@ -1,3 +1,4 @@
+import 'package:homeli/core/features/lister%20role/models/lister_listing_model.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/listing_draft.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:homeli/core/utils/auth_error_messages.dart';
@@ -170,4 +171,30 @@ class ListingService {
     }
     return id;
   }
+
+  Future<List<ListerListing>> fetchMyListings() async {
+    final profileId = await _listerProfileId();
+    final rows = await _supabase
+        .from('listings')
+        .select(
+          'id, title, description, classification, address, price, currency, price_period, bedrooms, bathrooms, status, created_at, listing_images(image_path, position)',
+        )
+        .eq('lister_profile_id', profileId)
+        .neq('status', 'archived')
+        .order('created_at', ascending: false);
+    return rows.map(ListerListing.fromJson).toList();
+  }
+
+  Future<void> setListingStatus(String id, String status) async {
+    await _supabase
+        .from('listings')
+        .update({
+          'status': status,
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', id);
+  }
+
+  String imageUrl(String path) =>
+      _supabase.storage.from('listing-images').getPublicUrl(path);
 }

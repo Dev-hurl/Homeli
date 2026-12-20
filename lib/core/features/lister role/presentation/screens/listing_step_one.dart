@@ -121,7 +121,6 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
     final draft = _draft;
     final missing = <String>[
       if (draft.media.isEmpty) 'at least one photo',
-      if (draft.title.trim().isEmpty) 'a title',
       if (draft.description.trim().isEmpty) 'a description',
       if (draft.wordCount > 500) 'a shorter description (max 500 words)',
       if (draft.classification == null) 'a property type',
