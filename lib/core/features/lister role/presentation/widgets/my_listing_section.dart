@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:homeli/core/features/auth/service/listing_service.dart';
 import 'package:homeli/core/features/lister%20role/models/lister_listing_model.dart';
 import 'package:homeli/core/features/lister%20role/presentation/widgets/active_listing_card.dart';
 import 'package:homeli/core/features/lister%20role/presentation/widgets/draft_listing_card.dart';
 import 'package:homeli/core/features/lister%20role/providers/my_listing_provider.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
 
 class MyListingsSection extends StatefulWidget {
@@ -23,7 +24,7 @@ class _MyListingsSectionState extends State<MyListingsSection> {
 
   final _service = ListingService();
   int _selectedTab = 0;
-  bool _areDraftsExpanded = true;
+  bool _areDraftsExpanded = false;
 
   @override
   void initState() {
@@ -65,7 +66,7 @@ class _MyListingsSectionState extends State<MyListingsSection> {
     final showDraftFolder = selectedStatus == null || selectedStatus == 'draft';
 
     Widget draftsFolder() => Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
@@ -77,11 +78,11 @@ class _MyListingsSectionState extends State<MyListingsSection> {
                 setState(() => _areDraftsExpanded = !_areDraftsExpanded),
             borderRadius: BorderRadius.circular(12),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               child: Row(
                 children: [
                   Icon(Icons.folder_outlined, color: colorScheme.secondary),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Drafts',
@@ -137,17 +138,17 @@ class _MyListingsSectionState extends State<MyListingsSection> {
 
     Widget body;
     if (!p.hasLoaded && p.error == null) {
-      body = const Padding(
+      body = Padding(
         padding: EdgeInsets.symmetric(vertical: 48),
         child: Center(child: CircularProgressIndicator()),
       );
     } else if (!p.hasLoaded && p.error != null) {
       body = Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32),
+        padding: EdgeInsets.symmetric(vertical: 32),
         child: Column(
           children: [
-            Icon(
-              Icons.cloud_off_outlined,
+            HugeIcon(
+              icon: HugeIcons.strokeRoundedCloudOff,
               size: 36,
               color: colorScheme.onSurfaceVariant,
             ),
@@ -169,11 +170,11 @@ class _MyListingsSectionState extends State<MyListingsSection> {
       );
     } else if (visible.isEmpty) {
       body = Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40),
+        padding: EdgeInsets.symmetric(vertical: 40),
         child: Column(
           children: [
             if (showDraftFolder) draftsFolder(),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Icon(
               Icons.home_work_outlined,
               size: 40,

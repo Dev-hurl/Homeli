@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:homeli/core/features/seeker%20role/models/past_booking_model.dart';
 
 class PastBookingCard extends StatelessWidget {

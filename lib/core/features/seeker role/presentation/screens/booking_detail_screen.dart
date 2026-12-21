@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homeli/core/features/seeker%20role/models/booking_detail_model.dart';
 import 'package:hugeicons/hugeicons.dart';

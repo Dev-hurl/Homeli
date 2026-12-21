@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:homeli/core/features/seeker%20role/models/nearby_residences_model.dart';
 import 'package:hugeicons/hugeicons.dart';
 

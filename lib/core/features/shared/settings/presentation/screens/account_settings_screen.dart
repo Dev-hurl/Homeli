@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homeli/core/features/auth/providers/role_provider.dart';
 import 'package:homeli/core/features/auth/service/auth_service.dart';
@@ -90,7 +90,9 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                 ),
                 // TODO: Remove this help icon if it won't open a help or FAQ screen.
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    context.go('faq');
+                  },
                   icon: HugeIcon(
                     icon: HugeIcons.strokeRoundedHelpCircle,
                     color: colorScheme.secondaryContainer,
@@ -228,19 +230,14 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
             _SettingsSection(
               title: 'IDENTITY & ROLES',
               children: [
+                //TODO: add role switching
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedIdentification,
                   title: 'Edit Identity & Profile',
                   subtitle: 'Name, phone, avatar, role bio',
                   onTap: () => context.push(AppRouter.editIdentityScreen),
                 ),
-                // TODO: Remove this row if role switching already lives elsewhere.
-                _SettingsRow(
-                  icon: HugeIcons.strokeRoundedUserGroup,
-                  title: 'Dual-Role Management',
-                  subtitle: 'Active as Seeker & Lister',
-                  onTap: () {},
-                ),
+                
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedShieldUser,
                   title: 'Trust & Verification',
@@ -262,20 +259,6 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   switchValue: true,
                   onSwitchChanged: (_) {},
                 ),
-                // TODO: Remove this no-op row unless currency and region selection is implemented.
-                _SettingsRow(
-                  icon: HugeIcons.strokeRoundedCoins01,
-                  title: 'Currency & Region',
-                  subtitle: 'USD (\$) • New York, EST',
-                  onTap: () {},
-                ),
-                // TODO: Remove this no-op row unless distance unit preferences are implemented.
-                _SettingsRow(
-                  icon: HugeIcons.strokeRoundedRuler,
-                  title: 'Search & Distance Units',
-                  subtitle: 'Miles (mi)',
-                  onTap: () {},
-                ),
                 // TODO: Remove this toggle or connect it to the app theme if theme control is needed.
                 _SettingsRow(
                   icon: HugeIcons.strokeRoundedMoon02,
@@ -287,7 +270,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             _SettingsSection(
               title: 'SECURITY & PAYOUTS',
               children: [
@@ -332,21 +315,14 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                   // TODO: Remove this row unless host protection details are implementable.
                   _SettingsRow(
                     icon: HugeIcons.strokeRoundedShieldUser,
-                    title: 'Host Guarantee & Protection',
-                    subtitle: '\$50,000 policy applied automatically',
+                    title: 'Terms of Service',
+                    subtitle: 'Terms & conditions',
                     onTap: () {},
                   ),
-                // TODO: Remove this static version row unless build/version info is shown dynamically.
-                _SettingsRow(
-                  icon: HugeIcons.strokeRoundedInformationCircle,
-                  title: 'App Version',
-                  subtitle: 'v2.4.0 (Build 384)',
-                  trailingText: 'Up to date',
-                  onTap: null,
-                ),
+                
               ],
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
@@ -391,6 +367,15 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                 ),
               ),
             ),
+            Center(
+              child: Text(
+                'version 2.4.0 (Build 384)',
+                style: textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurface,
+                  
+                ),
+              ),
+            )
           ],
         ),
       ),
@@ -457,8 +442,7 @@ class _SettingsRow extends StatelessWidget {
     this.trailingSwitch = false,
     this.switchValue = false,
     this.onSwitchChanged,
-    this.trailingText,
-  });
+  }) : trailingText = null;
 
   @override
   Widget build(BuildContext context) {

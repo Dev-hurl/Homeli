@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homeli/core/features/auth/service/listing_service.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/listing_draft.dart';
@@ -20,7 +20,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
   final _priceController = TextEditingController();
   final _serviceController = TextEditingController();
   bool _editingPrice = true;
-  bool _isPublishing = false;
+  final bool _isPublishing = false;
 
   ListingDraft get _draft => context.read<ListingDraft>();
 

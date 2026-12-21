@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:homeli/core/features/shared/identity/presentation/widgets/info_chip_card.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -11,7 +11,7 @@ class ActivateRoleScreen extends StatefulWidget {
   final String email;
   final String phone;
 
-  ActivateRoleScreen({
+  const ActivateRoleScreen({
     super.key,
     this.fullName = 'User',
     this.avatarPath = '',
