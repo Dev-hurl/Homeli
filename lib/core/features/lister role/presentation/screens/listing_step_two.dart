@@ -20,7 +20,6 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
   final _priceController = TextEditingController();
   final _serviceController = TextEditingController();
   bool _editingPrice = true;
-  final bool _isPublishing = false;
 
   ListingDraft get _draft => context.read<ListingDraft>();
 
@@ -46,6 +45,30 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
     _customAmenityController.clear();
   }
 
+  Future<void> _removeListing() async {
+    final d = _draft;
+    if (d.isSaving) return;
+    final isDraft = !d.isLive;
+    if (!await confirmRemoveListing(context, isDraft: isDraft)) return;
+    d.update(() => d.isSaving = true);
+    try {
+      final service = ListingService();
+      if (isDraft) {
+        await service.deleteDraft(d.listingId!);
+      } else {
+        await service.archiveListing(d.listingId!);
+      }
+      if (!mounted) return;
+      _snack(isDraft ? 'Draft deleted.' : 'Listing archived.');
+      context.pop();
+    } catch (e) {
+      debugPrint('Remove listing failed: $e');
+      if (mounted) _snack(listingErrorMessage(e));
+    } finally {
+      d.update(() => d.isSaving = false);
+    }
+  }
+
   Future<void> _publish() async {
     final d = _draft;
     if (d.isSaving) return;
@@ -62,9 +85,12 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
     }
     d.update(() => d.isSaving = true);
     try {
-      await ListingService().save(d, publish: true);
+      await ListingService().save(
+        d,
+        publish: !d.isLive,
+      ); // live listings keep their status
       if (!mounted) return;
-      _snack('Listing published.');
+      _snack(d.isLive ? 'Changes saved.' : 'Listing published.');
       context.pop();
     } catch (e) {
       debugPrint('Publish failed: $e');
@@ -99,12 +125,32 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
-            _ListingStepTwoHeader(
-              savedLabel: savedLabel,
-              colorScheme: colorScheme,
-              textTheme: textTheme,
+            ListingStepHeader(
+              title: 'SPECS, CUSTOM AMENITIES & PRICING',
+              currentStep: 2,
+              totalSteps: 2,
+              progressFilled: 1,
+              progressTotal: 1,
+              bottomSpacing: 20,
+              trailing: savedLabel == null
+                  ? null
+                  : Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle_outline,
+                          size: 14,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          savedLabel,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
             ),
-            const SizedBox(height: 20),
             Text(
               'Specs, Amenities & Pricing',
               style: textTheme.headlineSmall?.copyWith(
@@ -150,8 +196,23 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
               draft: draft,
               serviceController: _serviceController,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             ListingInspectionSection(draft: draft),
+            if (draft.listingId != null) ...[
+              const SizedBox(height: 16),
+              Center(
+                child: TextButton.icon(
+                  onPressed: draft.isSaving ? null : _removeListing,
+                  style: TextButton.styleFrom(
+                    foregroundColor: colorScheme.error,
+                  ),
+                  icon: Icon(Icons.delete_outline, size: 18),
+                  label: Text(
+                    draft.isLive ? 'Archive listing' : 'Delete draft',
+                  ),
+                ),
+              ),
+            ],
             FlowFooter(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -182,7 +243,7 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
                             ),
                           ),
                           child: Text(
-                            'Publish Listing',
+                            draft.isLive ? 'Save Changes' : 'Publish Listing',
                             style: textTheme.labelLarge?.copyWith(
                               color: colorScheme.surface,
                             ),
@@ -215,58 +276,6 @@ class _ListingStepTwoScreenState extends State<ListingStepTwoScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ListingStepTwoHeader extends StatelessWidget {
-  final String? savedLabel;
-  final ColorScheme colorScheme;
-  final TextTheme textTheme;
-
-  const _ListingStepTwoHeader({
-    required this.savedLabel,
-    required this.colorScheme,
-    required this.textTheme,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'STEP 2 OF 2: SPECS, CUSTOM AMENITIES & PRICING',
-                style: textTheme.labelSmall?.copyWith(
-                  color: colorScheme.secondary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            if (savedLabel != null)
-              Row(
-                children: [
-                  Icon(
-                    Icons.check_circle_outline,
-                    size: 14,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    savedLabel!,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        const StepProgressBar(filled: 1, total: 1),
-      ],
     );
   }
 }

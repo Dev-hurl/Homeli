@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:homeli/core/features/lister%20role/presentation/widgets/listing_flow_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:homeli/core/features/auth/service/listing_service.dart';
 import 'package:homeli/core/features/lister%20role/models/lister_listing_model.dart';
@@ -43,6 +45,22 @@ class _MyListingsSectionState extends State<MyListingsSection> {
   Future<void> _toggle(MyListingsProvider p, ListerListing l, bool on) async {
     try {
       await p.setStatus(l.id, on ? 'active' : 'paused');
+    } catch (e) {
+      if (mounted) _snack(listingErrorMessage(e));
+    }
+  }
+
+  Future<void> _edit(ListerListing l) async {
+    await context.push('/lister/edit-listing/${l.id}');
+    if (mounted) context.read<MyListingsProvider>().load(silent: true);
+  }
+
+  Future<void> _confirmRemove(MyListingsProvider p, ListerListing l) async {
+    final isDraft = l.status == 'draft';
+    if (!await confirmRemoveListing(context, isDraft: isDraft)) return;
+    try {
+      await p.remove(l);
+      if (mounted) _snack(isDraft ? 'Draft deleted.' : 'Listing archived.');
     } catch (e) {
       if (mounted) _snack(listingErrorMessage(e));
     }
@@ -116,7 +134,8 @@ class _MyListingsSectionState extends State<MyListingsSection> {
                   imageUrl: l.imagePaths.isEmpty
                       ? null
                       : _service.imageUrl(l.imagePaths.first),
-                  onTap: () => _snack('Editing drafts is the next step.'),
+                  onEdit: () => _edit(l),
+                  onRemove: () => _confirmRemove(p, l),
                 ),
               ),
           if (_areDraftsExpanded && drafts.isEmpty)
@@ -212,6 +231,8 @@ class _MyListingsSectionState extends State<MyListingsSection> {
                     ? null
                     : _service.imageUrl(l.imagePaths.first),
                 onToggle: (on) => _toggle(p, l, on),
+                onEdit: () => _edit(l),
+                onRemove: () => _confirmRemove(p, l),
               ),
             ),
         ],

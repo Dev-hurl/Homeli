@@ -1,17 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:homeli/core/features/lister%20role/models/lister_listing_model.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/listing_draft.dart';
+import 'package:homeli/core/features/lister%20role/presentation/widgets/listing_flow_widgets.dart';
 
 class ActiveListingCard extends StatelessWidget {
   final ListerListing listing;
   final String? imageUrl;
   final ValueChanged<bool> onToggle;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
 
   const ActiveListingCard({
     super.key,
     required this.listing,
     required this.imageUrl,
     required this.onToggle,
+    required this.onEdit,
+    required this.onRemove,
   });
 
   @override
@@ -38,7 +43,6 @@ class ActiveListingCard extends StatelessWidget {
             blurRadius: 16,
             offset: Offset(0, 4),
           ),
-          
         ],
       ),
       clipBehavior: Clip.antiAlias,
@@ -65,6 +69,16 @@ class ActiveListingCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: ListingMenu(
+                  isDraft: false,
+                  onImage: true,
+                  onEdit: onEdit,
+                  onRemove: onRemove,
                 ),
               ),
               Positioned(
@@ -222,7 +236,7 @@ class ActiveListingCard extends StatelessWidget {
                       child: Padding(
                         padding: EdgeInsets.only(right: 8),
                         child: FilledButton(
-                          onPressed: () {},
+                          onPressed: label == 'Edit' ? onEdit : () {},
                           style: FilledButton.styleFrom(
                             backgroundColor: colorScheme.surfaceContainerLow,
                             padding: const EdgeInsets.symmetric(vertical: 10),

@@ -104,7 +104,9 @@ class _SignInState extends State<SignInScreen> {
                       child: _SocialButton(
                         iconPath: 'assets/icons/Google.svg',
                         label: 'Google',
-                        onTap: () {},
+                        onTap: () {
+                          //
+                        },
                       ),
                     ),
                     SizedBox(width: 12),

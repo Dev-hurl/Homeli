@@ -64,6 +64,16 @@ class MyListingsProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> remove(ListerListing l) async {
+    if (l.status == 'draft') {
+      await _service.deleteDraft(l.id);
+    } else {
+      await _service.archiveListing(l.id);
+    }
+    listings.removeWhere((x) => x.id == l.id);
+    notifyListeners();
+  }
+
   void clear() {
     listings = [];
     isLoading = false;

@@ -1,17 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:homeli/core/features/lister%20role/models/lister_listing_model.dart';
+import 'package:homeli/core/features/lister%20role/presentation/widgets/listing_flow_widgets.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 class DraftListingCard extends StatelessWidget {
   final ListerListing listing;
   final String? imageUrl;
-  final VoidCallback onTap;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
 
   const DraftListingCard({
     super.key,
     required this.listing,
     required this.imageUrl,
-    required this.onTap,
+    required this.onEdit,
+    required this.onRemove,
   });
 
   @override
@@ -63,7 +66,9 @@ class DraftListingCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: colorScheme.primaryContainer.withValues(alpha: 0.6),
+                          color: colorScheme.primaryContainer.withValues(
+                            alpha: 0.6,
+                          ),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -97,11 +102,17 @@ class DraftListingCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                ListingMenu(
+                  isDraft: true,
+                  onImage: false,
+                  onEdit: onEdit,
+                  onRemove: onRemove,
+                ),
               ],
             ),
             SizedBox(height: 10),
             InkWell(
-              onTap: onTap,
+              onTap: onEdit,
               borderRadius: BorderRadius.circular(14),
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),

@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homeli/core/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:homeli/core/features/auth/presentation/screens/registration/otp_verification.dart';
@@ -67,6 +68,8 @@ class EditIdentityRouteArguments {
 }
 
 class AppRouter {
+  static final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
   static const onboarding = '/';
   static const hasSeenOnboardingPreferenceKey = 'hasSeenOnboarding';
   static const roleSetup = '/auth/role-setup';
@@ -98,6 +101,7 @@ class AppRouter {
   static String initialLocation = onboarding;
 
   static final GoRouter router = GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: initialLocation,
     routes: [
       GoRoute(
@@ -166,6 +170,11 @@ class AppRouter {
                 path: listerAddListing,
                 builder: (context, state) => CreateListingFlowScreen(),
               ),
+              GoRoute(
+  path: '/lister/edit-listing/:id',
+  parentNavigatorKey: _rootNavigatorKey,
+  builder: (context, state) => CreateListingFlowScreen(listingId: state.pathParameters['id']),
+),
               GoRoute(
                 path: listerPropertyReviews,
                 builder: (context, state) => PropertyReviewsScreen(),

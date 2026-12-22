@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homeli/core/features/auth/service/listing_service.dart';
@@ -113,6 +114,8 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
         draft.lastSavedAt = DateTime.now();
         draft.isSaving = false;
       });
+      draft.markClean();
+      if (!mounted) return;
       await context.read<MyListingsProvider>().load(silent: true);
       if (!mounted) return;
       context.go(AppRouter.listerHome);
@@ -144,6 +147,15 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    final d = context.read<ListingDraft>();
+    _titleController.text = d.title;
+    _descriptionController.text = d.description;
+    _addressController.text = d.address;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -155,9 +167,41 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
-            _ListingStepHeader(
-              colorScheme: colorScheme,
-              textTheme: textTheme,
+            ListingStepHeader(
+              title: 'MEDIA, IDENTITY & LOCATION',
+              currentStep: 1,
+              totalSteps: 2,
+              progressFilled: 1,
+              progressTotal: 2,
+              trailing: Text(
+                '50% Complete',
+                style: textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              footer: Row(
+                children: [
+                  Icon(
+                    Icons.edit_note,
+                    size: 16,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'All fields are live editable',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    'Step 2: Specs & Pricing',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
             ListingPropertyVisuals(
               draft: draft,
@@ -182,38 +226,40 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
             FlowFooter(
               child: Row(
                 children: [
-                  FilledButton.tonalIcon(
-                    onPressed: draft.isSaving ? null : _saveDraft,
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 16,
+                  if (!draft.isLive) ...[
+                    FilledButton.tonalIcon(
+                      onPressed: draft.isSaving ? null : _saveDraft,
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                        ),
                       ),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
+                      icon: HugeIcon(
+                        icon: HugeIcons.strokeRoundedBookmark01,
+                        color: colorScheme.surfaceBright,
+                        size: 18,
+                      ),
+                      label: Text(
+                        'Save Draft',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colorScheme.surface,
+                        ),
                       ),
                     ),
-                    icon: HugeIcon(
-                      icon: HugeIcons.strokeRoundedBookmark01,
-                      color: colorScheme.surfaceBright,
-                      size: 18,
-                    ),
-                    label: Text(
-                      'Save Draft',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colorScheme.surface,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: FilledButton(
                       onPressed: _onContinue,
                       style: FilledButton.styleFrom(
                         backgroundColor: colorScheme.surfaceContainerHighest,
                         foregroundColor: colorScheme.onSecondary,
-                        padding: const EdgeInsets.symmetric(
+                        padding: EdgeInsets.symmetric(
                           vertical: 16,
                           horizontal: 20,
                         ),
@@ -247,70 +293,6 @@ class _ListingStepOneScreenState extends State<ListingStepOneScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ListingStepHeader extends StatelessWidget {
-  final ColorScheme colorScheme;
-  final TextTheme textTheme;
-
-  const _ListingStepHeader({
-    required this.colorScheme,
-    required this.textTheme,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'STEP 1 OF 2: MEDIA, IDENTITY & LOCATION',
-                style: textTheme.labelSmall?.copyWith(
-                  color: colorScheme.secondary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            Text(
-              '50% Complete',
-              style: textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        const StepProgressBar(filled: 1, total: 2),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Icon(
-              Icons.edit_note,
-              size: 16,
-              color: colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              'All fields are live editable',
-              style: textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              'Step 2: Specs & Pricing',
-              style: textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-      ],
     );
   }
 }

@@ -92,7 +92,7 @@ class ListingPropertyVisuals extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.file(draft.media.first.file, fit: BoxFit.cover),
+                  MediaImage(item: draft.media.first),
                   Positioned(
                     top: 12,
                     right: 12,
@@ -161,7 +161,7 @@ class ListingPropertyVisuals extends StatelessWidget {
               final index = relativeIndex + 1;
               final item = draft.media[index];
               return Padding(
-                key: ValueKey(item.file.path),
+                key: ValueKey(item.file?.path ?? relativeIndex),
                 padding: const EdgeInsets.only(right: 8),
                 child: ListingMediaThumbnail(
                   item: item,

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart' as flutter_material;
 import 'package:material_ui/material_ui.dart';
 import 'package:homeli/core/widgets/custom_text_form_field.dart';
 import 'package:image_picker/image_picker.dart';
@@ -227,12 +228,12 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                       ),
                       SizedBox(height: 8),
                       IntlPhoneField(
-                        decoration: InputDecoration(
+                        decoration: flutter_material.InputDecoration(
                           filled: true,
                           fillColor: colorScheme.surface,
-                          border: OutlineInputBorder(
+                          border: flutter_material.OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
+                            borderSide: flutter_material.BorderSide(
                               color: colorScheme.outlineVariant,
                             ),
                           ),

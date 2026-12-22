@@ -1,4 +1,64 @@
+import 'package:homeli/core/features/lister%20role/presentation/screens/listing_draft.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Shows a photo that is either a local file or already saved in storage.
+class MediaImage extends StatelessWidget {
+  final ListingMedia item;
+  final BoxFit fit;
+  const MediaImage({super.key, required this.item, this.fit = BoxFit.cover});
+
+  @override
+  Widget build(BuildContext context) {
+    final file = item.file;
+    if (file != null) return Image.file(file, fit: fit);
+    final path = item.uploadedPath;
+    if (path == null) return const SizedBox.shrink();
+    final url = Supabase.instance.client.storage
+        .from('listing-images')
+        .getPublicUrl(path);
+    return Image.network(
+      url,
+      fit: fit,
+      errorBuilder: (_, _, _) => ColoredBox(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        child: const Center(child: Icon(Icons.broken_image_outlined)),
+      ),
+    );
+  }
+}
+
+/// Confirmation used by both the dashboard menu and the edit screen.
+Future<bool> confirmRemoveListing(
+  BuildContext context, {
+  required bool isDraft,
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(isDraft ? 'Delete this draft?' : 'Archive this listing?'),
+      content: Text(
+        isDraft
+            ? 'The draft and its photos will be permanently deleted. This can\'t be undone.'
+            : 'It will be hidden from seekers and removed from your dashboard. Your listing data is kept, but you can\'t restore it from the app yet.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(ctx).colorScheme.error,
+          ),
+          child: Text(isDraft ? 'Delete' : 'Archive'),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
+}
 
 class StepProgressBar extends StatelessWidget {
   final int filled;
@@ -23,6 +83,106 @@ class StepProgressBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class ListingStepHeader extends StatelessWidget {
+  final String title;
+  final int currentStep;
+  final int totalSteps;
+  final int progressFilled;
+  final int progressTotal;
+  final Widget? trailing;
+  final Widget? footer;
+  final double bottomSpacing;
+
+  const ListingStepHeader({
+    super.key,
+    required this.title,
+    required this.currentStep,
+    required this.totalSteps,
+    required this.progressFilled,
+    required this.progressTotal,
+    this.trailing,
+    this.footer,
+    this.bottomSpacing = 20,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'STEP $currentStep OF $totalSteps: $title',
+                style: textTheme.labelSmall?.copyWith(
+                  color: colorScheme.secondary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+        const SizedBox(height: 8),
+        StepProgressBar(filled: progressFilled, total: progressTotal),
+        if (footer case final footer?) ...[const SizedBox(height: 8), footer],
+        SizedBox(height: bottomSpacing),
+      ],
+    );
+  }
+}
+
+class ListingMenu extends StatelessWidget {
+  final bool isDraft;
+  final bool onImage;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
+
+  const ListingMenu({
+    super.key,
+    required this.isDraft,
+    required this.onImage,
+    required this.onEdit,
+    required this.onRemove,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return PopupMenuButton<String>(
+      onSelected: (value) => value == 'edit' ? onEdit() : onRemove(),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: 'edit',
+          child: Text(isDraft ? 'Continue editing' : 'Edit'),
+        ),
+        PopupMenuItem(
+          value: 'remove',
+          child: Text(
+            isDraft ? 'Delete draft' : 'Archive',
+            style: TextStyle(color: colorScheme.error),
+          ),
+        ),
+      ],
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: onImage ? Colors.white : colorScheme.surfaceContainerHigh,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          Icons.more_vert,
+          size: 18,
+          color: onImage ? Colors.black87 : colorScheme.onSurface,
         ),
       ),
     );
@@ -224,7 +384,6 @@ class RoundAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
     return GestureDetector(

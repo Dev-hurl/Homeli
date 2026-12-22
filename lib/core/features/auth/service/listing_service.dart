@@ -1,5 +1,6 @@
 import 'package:homeli/core/features/lister%20role/models/lister_listing_model.dart';
 import 'package:homeli/core/features/lister%20role/presentation/screens/listing_draft.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:homeli/core/utils/auth_error_messages.dart';
 
@@ -93,11 +94,22 @@ class ListingService {
     _ => 'image/jpeg',
   };
 
-  /// Saves the draft. With publish: true, the listing goes live as the final step.
+  static const _paymentTermLabels = {
+    'annually': 'Annually',
+    'bi_annually': 'Bi-annually',
+    'monthly': 'Monthly',
+  };
+  static const _windowLabels = {
+    'morning': 'Morning Slot',
+    'afternoon': 'Afternoon Slot',
+  };
+
+  List<String> _strings(Object? value) =>
+      ((value as List?) ?? const []).cast<String>();
+
   Future<String> save(ListingDraft d, {required bool publish}) async {
     final profileId = await _listerProfileId();
 
-    // 1. Create or update the listing row (always as a draft first)
     final String id;
     if (d.listingId == null) {
       final row = _row(d, profileId)..['status'] = 'draft';
@@ -108,29 +120,29 @@ class ListingService {
           .single();
       id = inserted['id'] as String;
       d.listingId = id;
+      d.status = 'draft';
     } else {
       id = d.listingId!;
       await _supabase.from('listings').update(_row(d, profileId)).eq('id', id);
     }
 
-    // 2. Upload photos that aren't in storage yet
+    // Upload only photos that are new (saved ones already have a path)
     for (var i = 0; i < d.media.length; i++) {
       final m = d.media[i];
-      if (m.uploadedPath != null) continue;
-      final ext = _extension(m.file.path);
+      final file = m.file;
+      if (m.uploadedPath != null || file == null) continue;
+      final ext = _extension(file.path);
       final path = '$id/${DateTime.now().microsecondsSinceEpoch}_$i.$ext';
       await _supabase.storage
           .from('listing-images')
           .upload(
             path,
-            m.file,
+            file,
             fileOptions: FileOptions(contentType: _contentType(ext)),
           );
-      m.uploadedPath =
-          path; // remembered immediately, so a retry won't re-upload it
+      m.uploadedPath = path;
     }
 
-    // 3. Rewrite the photo rows to match the current order and labels
     await _supabase.from('listing_images').delete().eq('listing_id', id);
     if (d.media.isNotEmpty) {
       await _supabase.from('listing_images').insert([
@@ -145,7 +157,6 @@ class ListingService {
       ]);
     }
 
-    // 4. Rewrite the preset amenity links
     await _supabase.from('listing_amenities').delete().eq('listing_id', id);
     if (d.amenities.isNotEmpty) {
       final found = await _supabase
@@ -159,7 +170,20 @@ class ListingService {
       }
     }
 
-    // 5. Only now make it visible to seekers
+    // Delete files for photos removed in the form. Best effort: a failure here doesn't fail the save.
+    if (d.removedPaths.isNotEmpty) {
+      try {
+        await _supabase.storage
+            .from('listing-images')
+            .remove(d.removedPaths.toList());
+        d.removedPaths.clear();
+      } catch (e) {
+        debugPrint(
+          'Could not delete removed photos (will retry on next save): $e',
+        );
+      }
+    }
+
     if (publish) {
       await _supabase
           .from('listings')
@@ -168,8 +192,110 @@ class ListingService {
             'updated_at': DateTime.now().toIso8601String(),
           })
           .eq('id', id);
+      d.status = 'active';
     }
     return id;
+  }
+
+  /// Loads a saved listing back into a form draft (for editing or resuming).
+  Future<ListingDraft> loadDraft(String id) async {
+    final profileId = await _listerProfileId();
+    final row = await _supabase
+        .from('listings')
+        .select(
+          '*, listing_images(image_path, position, label), listing_amenities(amenities(name))',
+        )
+        .eq('id', id)
+        .eq('lister_profile_id', profileId) // only your own listings
+        .single();
+
+    final d = ListingDraft();
+    d.listingId = row['id'] as String;
+    d.status = row['status'] as String;
+    d.title = (row['title'] as String?) ?? '';
+    d.description = (row['description'] as String?) ?? '';
+    d.classification = row['classification'] as String?;
+    d.keyFeatures.addAll(_strings(row['key_features']));
+    d.address = (row['address'] as String?) ?? '';
+    d.latitude = (row['latitude'] as num?)?.toDouble();
+    d.longitude = (row['longitude'] as num?)?.toDouble();
+    d.stealthAddress = row['stealth_address'] as bool? ?? true;
+    d.bedrooms = (row['bedrooms'] as num?)?.toInt() ?? 0;
+    d.bathrooms = (row['bathrooms'] as num?)?.toDouble() ?? 0;
+    d.kitchens = (row['kitchens'] as num?)?.toInt() ?? 0;
+    d.parking = (row['parking_spaces'] as num?)?.toInt() ?? 0;
+    d.customAmenities.addAll(_strings(row['custom_amenities']));
+    d.currency = (row['currency'] as String?) ?? 'NGN';
+    d.basePrice = (row['price'] as num?)?.toInt() ?? 0;
+    d.paymentTerm = _paymentTermLabels[row['payment_term']] ?? 'Annually';
+    d.serviceCharge = (row['service_charge'] as num?)?.toInt() ?? 0;
+    d.openForInspection = row['open_for_inspection'] as bool? ?? true;
+    d.viewingDays
+      ..clear()
+      ..addAll(_strings(row['viewing_days']));
+    d.viewingWindows
+      ..clear()
+      ..addAll(
+        _strings(row['viewing_windows']).map((w) => _windowLabels[w] ?? w),
+      );
+
+    final images = ((row['listing_images'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>()
+        .toList();
+    images.sort(
+      (a, b) => ((a['position'] as num?) ?? 0).compareTo(
+        (b['position'] as num?) ?? 0,
+      ),
+    );
+    for (final img in images) {
+      d.media.add(
+        ListingMedia(
+          uploadedPath: img['image_path'] as String,
+          label: (img['label'] as String?) ?? '',
+        ),
+      );
+    }
+
+    final links = ((row['listing_amenities'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>();
+    for (final link in links) {
+      final name = (link['amenities'] as Map?)?['name'] as String?;
+      if (name != null) d.amenities.add(name);
+    }
+    return d;
+  }
+
+  /// Published listings: hide everywhere but keep the data.
+  Future<void> archiveListing(String id) async {
+    await _supabase
+        .from('listings')
+        .update({
+          'status': 'archived',
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', id);
+  }
+
+  /// Drafts only. Photo files go first because the storage rule needs the listing row to still exist.
+  Future<void> deleteDraft(String id) async {
+    final images = await _supabase
+        .from('listing_images')
+        .select('image_path')
+        .eq('listing_id', id);
+    final paths = images.map((r) => r['image_path'] as String).toList();
+    if (paths.isNotEmpty) {
+      await _supabase.storage.from('listing-images').remove(paths);
+    }
+
+    final deleted = await _supabase
+        .from('listings')
+        .delete()
+        .eq('id', id)
+        .eq('status', 'draft')
+        .select('id');
+    if (deleted.isEmpty) {
+      throw ListingException('Only drafts can be deleted permanently.');
+    }
   }
 
   Future<List<ListerListing>> fetchMyListings() async {
